@@ -1,0 +1,49 @@
+{
+  "frameCount": 349,
+  "framePath": "/frames/f_{n}.webp",
+  "framePathAvif": "/frames-avif/f_{n}.avif",
+  "pad": 4,
+  "mobile": {
+    "media": "(max-aspect-ratio: 4/5)",
+    "aspect": 0.8,
+    "step": 2,
+    "framePath": "/frames-mobile/f_{n}.avif"
+  },
+  "stages": [
+    {
+      "id": "terreno",
+      "frame": 1,
+      "still": "/stills/s0-terreno.webp"
+    },
+    {
+      "id": "cimientos",
+      "frame": 61,
+      "still": "/stills/s1-cimientos.webp"
+    },
+    {
+      "id": "estructura",
+      "frame": 122,
+      "still": "/stills/s2-estructura.webp"
+    },
+    {
+      "id": "envolvente",
+      "frame": 183,
+      "still": "/stills/s3-envolvente.webp"
+    },
+    {
+      "id": "coronamiento",
+      "frame": 227,
+      "still": "/stills/s4-coronamiento.webp"
+    },
+    {
+      "id": "terminada",
+      "frame": 288,
+      "still": "/stills/s5-terminada.webp"
+    },
+    {
+      "id": "noche",
+      "frame": 349,
+      "still": "/stills/s6-noche.webp"
+    }
+  ]
+}

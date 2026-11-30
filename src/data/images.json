@@ -1,0 +1,295 @@
+{
+  "/stills/s0-terreno.webp": {
+    "width": 2400,
+    "height": 1357,
+    "variants": [
+      {
+        "src": "/stills/s0-terreno-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/stills/s0-terreno-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/stills/s0-terreno.webp",
+        "width": 2400
+      }
+    ],
+    "portrait": {
+      "src": "/stills/s0-terreno-m.webp",
+      "width": 1086,
+      "height": 1357
+    }
+  },
+  "/stills/s1-cimientos.webp": {
+    "width": 2400,
+    "height": 1357,
+    "variants": [
+      {
+        "src": "/stills/s1-cimientos-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/stills/s1-cimientos-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/stills/s1-cimientos.webp",
+        "width": 2400
+      }
+    ],
+    "portrait": {
+      "src": "/stills/s1-cimientos-m.webp",
+      "width": 1086,
+      "height": 1357
+    }
+  },
+  "/stills/s2-estructura.webp": {
+    "width": 2400,
+    "height": 1357,
+    "variants": [
+      {
+        "src": "/stills/s2-estructura-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/stills/s2-estructura-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/stills/s2-estructura.webp",
+        "width": 2400
+      }
+    ],
+    "portrait": {
+      "src": "/stills/s2-estructura-m.webp",
+      "width": 1086,
+      "height": 1357
+    }
+  },
+  "/stills/s3-envolvente.webp": {
+    "width": 2400,
+    "height": 1357,
+    "variants": [
+      {
+        "src": "/stills/s3-envolvente-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/stills/s3-envolvente-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/stills/s3-envolvente.webp",
+        "width": 2400
+      }
+    ],
+    "portrait": {
+      "src": "/stills/s3-envolvente-m.webp",
+      "width": 1086,
+      "height": 1357
+    }
+  },
+  "/stills/s4-coronamiento.webp": {
+    "width": 2400,
+    "height": 1357,
+    "variants": [
+      {
+        "src": "/stills/s4-coronamiento-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/stills/s4-coronamiento-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/stills/s4-coronamiento.webp",
+        "width": 2400
+      }
+    ],
+    "portrait": {
+      "src": "/stills/s4-coronamiento-m.webp",
+      "width": 1086,
+      "height": 1357
+    }
+  },
+  "/stills/s5-terminada.webp": {
+    "width": 2400,
+    "height": 1357,
+    "variants": [
+      {
+        "src": "/stills/s5-terminada-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/stills/s5-terminada-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/stills/s5-terminada.webp",
+        "width": 2400
+      }
+    ],
+    "portrait": {
+      "src": "/stills/s5-terminada-m.webp",
+      "width": 1086,
+      "height": 1357
+    }
+  },
+  "/stills/s6-noche.webp": {
+    "width": 2400,
+    "height": 1357,
+    "variants": [
+      {
+        "src": "/stills/s6-noche-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/stills/s6-noche-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/stills/s6-noche.webp",
+        "width": 2400
+      }
+    ],
+    "portrait": {
+      "src": "/stills/s6-noche-m.webp",
+      "width": 1086,
+      "height": 1357
+    }
+  },
+  "/media/gym.webp": {
+    "width": 2000,
+    "height": 1130,
+    "variants": [
+      {
+        "src": "/media/gym-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/gym-1024.webp",
+        "width": 1024
+      },
+      {
+        "src": "/media/gym-1440.webp",
+        "width": 1440
+      },
+      {
+        "src": "/media/gym.webp",
+        "width": 2000
+      }
+    ]
+  },
+  "/media/living.webp": {
+    "width": 2000,
+    "height": 1130,
+    "variants": [
+      {
+        "src": "/media/living-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/living-1024.webp",
+        "width": 1024
+      },
+      {
+        "src": "/media/living-1440.webp",
+        "width": 1440
+      },
+      {
+        "src": "/media/living.webp",
+        "width": 2000
+      }
+    ]
+  },
+  "/media/lobby.webp": {
+    "width": 2000,
+    "height": 1130,
+    "variants": [
+      {
+        "src": "/media/lobby-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/lobby-1024.webp",
+        "width": 1024
+      },
+      {
+        "src": "/media/lobby-1440.webp",
+        "width": 1440
+      },
+      {
+        "src": "/media/lobby.webp",
+        "width": 2000
+      }
+    ]
+  },
+  "/media/pileta.webp": {
+    "width": 2000,
+    "height": 1130,
+    "variants": [
+      {
+        "src": "/media/pileta-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/pileta-1024.webp",
+        "width": 1024
+      },
+      {
+        "src": "/media/pileta-1440.webp",
+        "width": 1440
+      },
+      {
+        "src": "/media/pileta.webp",
+        "width": 2000
+      }
+    ]
+  },
+  "/media/smarthome.webp": {
+    "width": 2000,
+    "height": 857,
+    "variants": [
+      {
+        "src": "/media/smarthome-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/smarthome-1024.webp",
+        "width": 1024
+      },
+      {
+        "src": "/media/smarthome-1440.webp",
+        "width": 1440
+      },
+      {
+        "src": "/media/smarthome.webp",
+        "width": 2000
+      }
+    ]
+  },
+  "/media/terraza.webp": {
+    "width": 2000,
+    "height": 1130,
+    "variants": [
+      {
+        "src": "/media/terraza-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/terraza-1024.webp",
+        "width": 1024
+      },
+      {
+        "src": "/media/terraza-1440.webp",
+        "width": 1440
+      },
+      {
+        "src": "/media/terraza.webp",
+        "width": 2000
+      }
+    ]
+  }
+}

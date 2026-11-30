@@ -1,0 +1,257 @@
+---
+import sequence from '../data/sequence.json';
+import { stages } from '../data/content.js';
+import images from '../data/images.json';
+import { srcset, coverSizes } from '../lib/images.js';
+---
+<section id="obra" class="build" data-sequence={JSON.stringify(sequence)} data-stages={JSON.stringify(stages)}>
+  <div class="build-sticky">
+    <canvas class="build-canvas" aria-hidden="true"></canvas>
+    {sequence.stages.map((s, i) => {
+      // La primera imagen carga de inmediato; el resto recibe su srcset desde JS, después de los cuadros.
+      const img = images[s.still];
+      const set = (value: string) => (i === 0 ? { srcset: value } : { 'data-srcset': value });
+      return (
+        <picture>
+          <source media={sequence.mobile.media} {...set(img.portrait.src)} />
+          <source sizes={coverSizes(img)} {...set(srcset(img))} />
+          <img class="build-still" data-still={i} src={i === 0 ? s.still : undefined} data-src={s.still}
+            width={img.width} height={img.height} fetchpriority={i === 0 ? 'high' : 'low'}
+            alt={i === 0 ? 'Terreno vacío frente al dique en Puerto Madero' : ''} decoding="async" />
+        </picture>
+      );
+    })}
+    <div class="build-shade"></div>
+
+    <div class="build-copy">
+      <p class="mono amber build-kicker">{stages[0].kicker}</p>
+      <h1 class="serif build-title">{stages[0].title}</h1>
+      <p class="build-body">{stages[0].body}</p>
+    </div>
+
+    <dl class="build-hud mono">
+      <div><dt>Avance de obra</dt><dd><span data-hud="progress">0</span>%</dd></div>
+      <div><dt>Pisos</dt><dd><span data-hud="floors">00</span>/42</dd></div>
+      <div><dt>Fecha</dt><dd data-hud="date">{stages[0].date}</dd></div>
+    </dl>
+
+    <div class="build-progress" aria-hidden="true">
+      <div class="build-progress-bar"></div>
+      {stages.map((s, i) => <span style={`left:${(i / (stages.length - 1)) * 100}%`}></span>)}
+    </div>
+
+    <p class="build-hint mono">Scroll para construir ↓</p>
+    <p class="build-loading mono" aria-live="polite">Cargando obra <span data-load>0</span>%</p>
+  </div>
+</section>
+
+<style>
+  .build { position: relative; height: 900vh; }
+  .build-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
+  .build-canvas, .build-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .build-still { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  .build-still[data-still="0"] { opacity: 1; }
+  .build-shade { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(0,0,0,.55) 100%),
+                linear-gradient(90deg, rgba(0,0,0,.65) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0) 72%, rgba(0,0,0,.6) 100%),
+                linear-gradient(0deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%); }
+
+  .build-copy { position: absolute; left: var(--pad); bottom: 18vh; max-width: 30rem; }
+  .build-kicker { margin-bottom: 18px; }
+  .build-title { font-size: clamp(44px, 6.4vw, 104px); line-height: .95; white-space: pre-line; margin-bottom: 22px; }
+  .build-body { color: #d6cfc3; max-width: 36ch; }
+
+  .build-hud { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); display: grid; gap: 26px; text-align: right; }
+  .build-hud dt { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .build-hud dd { font-size: 22px; letter-spacing: .06em; color: var(--text); }
+
+  .build-progress { position: absolute; left: var(--pad); right: var(--pad); bottom: 7vh; height: 1px; background: var(--line); }
+  .build-progress-bar { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--amber); }
+  .build-progress span { position: absolute; top: -3px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--bg); border: 1px solid var(--muted); }
+
+  .build-hint { position: absolute; left: 50%; bottom: 11vh; transform: translateX(-50%); color: var(--muted); animation: hint 2s ease-in-out infinite; }
+  @keyframes hint { 50% { transform: translate(-50%, 6px); opacity: .5; } }
+  .build-loading { position: absolute; right: var(--pad); bottom: 11vh; color: var(--muted); font-size: 10px; }
+
+  @media (max-width: 760px) {
+    .build-hud { top: auto; bottom: 11vh; transform: none; gap: 12px; }
+    .build-hud dd { font-size: 16px; }
+    .build-copy { bottom: auto; top: 14vh; }
+    .build-shade { background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%); }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { frameIndices, framePath } from '../lib/frames.js';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const root = document.querySelector<HTMLElement>('.build')!;
+  const seq = JSON.parse(root.dataset.sequence!);
+  const stages = JSON.parse(root.dataset.stages!);
+  const canvas = root.querySelector<HTMLCanvasElement>('.build-canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const stills = [...root.querySelectorAll<HTMLImageElement>('.build-still')];
+  const copy = {
+    kicker: root.querySelector('.build-kicker')!, title: root.querySelector('.build-title')!, body: root.querySelector('.build-body')!,
+  };
+  const hud = {
+    progress: root.querySelector('[data-hud="progress"]')!, floors: root.querySelector('[data-hud="floors"]')!, date: root.querySelector('[data-hud="date"]')!,
+  };
+  const bar = root.querySelector<HTMLElement>('.build-progress-bar')!;
+  const loadLabel = root.querySelector('[data-load]')!;
+
+  // ---------- Qué cuadros cargar según pantalla y conexión ----------
+  // Pantallas verticales: recorte vertical y la mitad de los cuadros. Ahorro de datos o 2G: solo imágenes de etapa.
+  const portraitQuery = window.matchMedia(seq.mobile.media);
+  const conn = (navigator as any).connection;
+  const lite = !!conn && (conn.saveData || /2g$/.test(conn.effectiveType || ''));
+  let variant: 'mobile' | 'desktop' = portraitQuery.matches ? 'mobile' : 'desktop';
+  let indices: number[] = frameIndices(seq, variant);
+  // AVIF por defecto; si el navegador no lo soporta, se usan los WebP originales.
+  let avif = true;
+  const pattern = () => (!avif ? seq.framePath : variant === 'mobile' ? seq.mobile.framePath : seq.framePathAvif);
+
+  // ---------- Carga de cuadros: primero 1 de cada 4, después el resto ----------
+  // `gen` cambia al pasar de un juego de cuadros a otro: lo que llegue del juego anterior se descarta.
+  const empty = () => new Array<HTMLImageElement | null>(seq.frameCount).fill(null);
+  let frames = empty();
+  let loaded = 0, gen = 0;
+  function load(i: number, into = frames, g = gen) {
+    return new Promise<boolean>((res) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (g !== gen) return res(false);
+        into[i] = img; loaded++; loadLabel.textContent = String(Math.round((loaded / indices.length) * 100)); res(true);
+      };
+      img.onerror = () => res(false);
+      img.src = framePath(pattern(), i, seq.pad);
+    });
+  }
+  async function loadFirst() {
+    const g = gen;
+    if (await load(indices[0])) return;
+    // Si se descartó por un giro (cambió `gen`), no es que falte AVIF: lo maneja switchToDesktop.
+    if (g !== gen) return;
+    avif = false;
+    await load(indices[0]);
+  }
+  async function loadAll(g = gen) {
+    const rest = indices.filter((i) => !frames[i]);
+    const coarse = rest.filter((_, k) => k % 4 === 3), fine = rest.filter((_, k) => k % 4 !== 3);
+    for (const batch of [coarse, fine]) {
+      for (let k = 0; k < batch.length; k += 12) {
+        if (g !== gen) return;
+        await Promise.all(batch.slice(k, k + 12).map((i) => load(i)));
+      }
+      if (batch === coarse) loadStills();
+    }
+    root.querySelector<HTMLElement>('.build-loading')!.style.opacity = '0';
+  }
+  // Si una pantalla vertical gira a horizontal, los recortes verticales no alcanzan: se pasa a los cuadros completos,
+  // empezando por el que corresponde al scroll actual. (De horizontal a vertical no hace falta: los completos sirven.)
+  function switchToDesktop() {
+    if (STILLS_ONLY || portraitQuery.matches || variant !== 'mobile') return;
+    variant = 'desktop'; indices = frameIndices(seq, variant);
+    const g = ++gen, next = empty();
+    loaded = 0; root.querySelector<HTMLElement>('.build-loading')!.style.opacity = '1';
+    load(Math.round(state.frame), next, g).then(() => {
+      if (g !== gen) return;
+      frames = next; draw(state.frame); loadAll(g);
+    });
+  }
+  portraitQuery.addEventListener('change', switchToDesktop);
+  // Imágenes nítidas de cada etapa (la primera ya está cargada)
+  function loadStills() {
+    root.querySelectorAll<HTMLSourceElement>('source[data-srcset]').forEach((s) => {
+      s.srcset = s.dataset.srcset!; s.removeAttribute('data-srcset');
+    });
+    stills.forEach((el) => { if (!el.getAttribute('src')) el.src = el.dataset.src!; });
+  }
+
+  // ---------- Dibujo en canvas con encuadre tipo "cover" ----------
+  function nearest(i: number) {
+    for (let d = 0; d < seq.frameCount; d++) {
+      if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d];
+    }
+    return null;
+  }
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
+    draw(state.frame);
+  }
+  function draw(f: number) {
+    const img = nearest(Math.round(f));
+    if (!img) return;
+    const cw = canvas.width, ch = canvas.height, s = Math.max(cw / img.width, ch / img.height);
+    const w = img.width * s, h = img.height * s;
+    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+
+  // ---------- Texto y HUD por etapa ----------
+  let current = 0;
+  function setStage(i: number) {
+    if (i === current) return; current = i;
+    const s = stages[i];
+    gsap.to([copy.kicker, copy.title, copy.body], { opacity: 0, y: -12, duration: .25, stagger: .04, onComplete: () => {
+      copy.kicker.textContent = s.kicker; copy.title.textContent = s.title; copy.body.textContent = s.body; hud.date.textContent = s.date;
+      gsap.fromTo([copy.kicker, copy.title, copy.body], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .5, stagger: .06 });
+    }});
+  }
+
+  // ---------- Modo sin video: fundidos cruzados entre las imágenes de cada etapa ----------
+  const STILLS_ONLY = !seq.frameCount || lite;
+  if (STILLS_ONLY) {
+    canvas.style.display = 'none';
+    stills.forEach((el, i) => { el.style.transition = 'none'; el.style.opacity = i === 0 ? '1' : '0'; });
+  }
+
+  // ---------- Línea de tiempo: transición + pausa nítida en cada etapa ----------
+  const state = { frame: 0, floors: 0, progress: 0 };
+  const tl = gsap.timeline({ defaults: { ease: 'none' } });
+  const marks = seq.stages.map((s: any) => s.frame - 1);
+  const HOLD = 0.45;
+  tl.to({}, { duration: HOLD });
+  for (let i = 0; i < marks.length - 1; i++) {
+    tl.addLabel(`t${i}`);
+    const hudTween = { floors: stages[i + 1].floors, progress: stages[i + 1].progress, duration: 1,
+      onUpdate: () => {
+        if (!STILLS_ONLY) draw(state.frame);
+        hud.floors.textContent = String(Math.round(state.floors)).padStart(2, '0');
+        hud.progress.textContent = String(Math.round(state.progress));
+      } };
+    if (STILLS_ONLY) {
+      // Fundido cruzado con un leve acercamiento, como un timelapse por cortes
+      tl.to(state, hudTween, `t${i}`);
+      tl.fromTo(stills[i + 1], { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 1 }, `t${i}`);
+    } else {
+      tl.call(() => stills.forEach((el) => (el.style.opacity = '0')), undefined, `t${i}`);
+      tl.to(state, { ...hudTween, frame: marks[i + 1] }, `t${i}`);
+      tl.call(() => { stills[i + 1].style.opacity = '1'; }, undefined, `t${i}+=1`);
+    }
+    tl.to({}, { duration: HOLD });
+  }
+
+  ScrollTrigger.create({
+    trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6, animation: tl,
+    onUpdate: (self) => {
+      const p = self.progress; bar.style.width = `${p * 100}%`;
+      const t = tl.duration() * p;
+      let idx = 0; marks.forEach((_: number, i: number) => { if (i > 0 && t >= tl.labels[`t${i - 1}`] + 0.5) idx = i; });
+      setStage(idx);
+      root.querySelector<HTMLElement>('.build-hint')!.hidden = p > 0.01;
+    },
+  });
+
+  window.addEventListener('resize', resize);
+  if (STILLS_ONLY) {
+    root.querySelector<HTMLElement>('.build-loading')!.style.display = 'none';
+    loadStills();
+  } else {
+    const g = gen;
+    loadFirst().then(() => { if (g === gen) { resize(); loadAll(g); } });
+  }
+</script>

@@ -1,0 +1,16 @@
+# Dependencias
+node_modules/
+
+# Build de Astro
+dist/
+.astro/
+
+# Entorno y logs
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+
+# Sistema
+.DS_Store

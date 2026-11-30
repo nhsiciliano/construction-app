@@ -1,0 +1,12 @@
+---
+// <img> con srcset, medidas y carga diferida a partir de src/data/images.json.
+// `sizes` debe describir el ancho real que ocupa la imagen dibujada (incluido el recorte de object-fit: cover).
+import images from '../data/images.json';
+import { srcset } from '../lib/images.js';
+
+interface Props { src: string; alt: string; sizes?: string; class?: string; }
+const { src, alt, sizes = '100vw', ...rest } = Astro.props;
+const entry = (images as Record<string, any>)[src];
+---
+<img src={src} srcset={entry && srcset(entry)} sizes={entry && sizes} width={entry?.width} height={entry?.height}
+  alt={alt} loading="lazy" decoding="async" {...rest} />
