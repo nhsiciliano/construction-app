@@ -1,5 +1,5 @@
 {
-  "frameCount": 349,
+  "frameCount": 361,
   "framePath": "/frames/f_{n}.webp",
   "framePathAvif": "/frames-avif/f_{n}.avif",
   "pad": 4,
@@ -22,27 +22,27 @@
     },
     {
       "id": "estructura",
-      "frame": 122,
+      "frame": 121,
       "still": "/stills/s2-estructura.webp"
     },
     {
       "id": "envolvente",
-      "frame": 183,
+      "frame": 181,
       "still": "/stills/s3-envolvente.webp"
     },
     {
       "id": "coronamiento",
-      "frame": 227,
+      "frame": 241,
       "still": "/stills/s4-coronamiento.webp"
     },
     {
       "id": "terminada",
-      "frame": 288,
+      "frame": 301,
       "still": "/stills/s5-terminada.webp"
     },
     {
       "id": "noche",
-      "frame": 349,
+      "frame": 361,
       "still": "/stills/s6-noche.webp"
     }
   ]

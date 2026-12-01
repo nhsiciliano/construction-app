@@ -84,7 +84,9 @@ async function centerDiff(origPath, cropPath, offset = 0) {
 }
 
 test('cuadros celulares: proporción 0.8 y contenido = recorte centrado del original', async () => {
-  for (const i of [0, 60, 121, 348]) {
+  // Primero, uno intermedio, el cuadro de una etapa del medio y el último, tomados de la secuencia real.
+  const mob = frameIndices(seq, 'mobile');
+  for (const i of [mob[0], mob[Math.floor(mob.length / 3)], seq.stages[3].frame - 1, mob.at(-1)]) {
     const orig = pub(framePath(seq.framePath, i, seq.pad)), crop = pub(framePath(seq.mobile.framePath, i, seq.pad));
     const m = await sharp(crop).metadata();
     assert.ok(Math.abs(m.width / m.height - seq.mobile.aspect) < 0.005, `${crop} ${m.width}x${m.height}`);
@@ -94,7 +96,7 @@ test('cuadros celulares: proporción 0.8 y contenido = recorte centrado del orig
 });
 
 test('stills -m: proporción 0.8, centrados, y el manifiesto dice la verdad sobre las medidas', async () => {
-  for (const s of seq.stages) {
+  for (const s of seq.stages.filter((x) => x.still)) {
     const e = manifest[s.still];
     const m = await sharp(pub(e.portrait.src)).metadata();
     assert.deepEqual([m.width, m.height], [e.portrait.width, e.portrait.height]);
@@ -161,7 +163,7 @@ test('preload celular y escritorio coinciden con lo que elige <picture> de la et
 
 test('stills 1..6 salen del HTML sin src ni srcset (solo data-*)', { skip: !html && 'falta dist/' }, () => {
   const pics = [...html.matchAll(/<picture[^>]*>([\s\S]*?)<\/picture>/g)].map((m) => m[1]);
-  assert.equal(pics.length, seq.stages.length);
+  assert.equal(pics.length, seq.stages.filter((x) => x.still).length);
   pics.slice(1).forEach((p, i) => {
     assert.doesNotMatch(p, /\ssrcset=/, `etapa ${i + 1}`);
     assert.doesNotMatch(p.match(/<img[^>]*>/)[0], /\ssrc=/, `etapa ${i + 1}`);

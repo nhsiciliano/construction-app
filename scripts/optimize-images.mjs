@@ -153,7 +153,8 @@ async function videos(files) {
 // ---------- Main ----------
 const manifest = {};
 await frames();
-for (const s of seq.stages) manifest[s.still] = await responsive(s.still, STILL_WIDTHS, { portrait: true });
+// Una etapa con `still: null` no tiene foto nítida: queda el cuadro del video.
+for (const s of seq.stages) if (s.still) manifest[s.still] = await responsive(s.still, STILL_WIDTHS, { portrait: true });
 
 const all = (await readdir(pub('media'))).filter((f) => !f.includes('.tmp-')).sort();
 const names = new Set(all);

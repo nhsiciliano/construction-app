@@ -9,6 +9,8 @@ import { srcset, coverSizes } from '../lib/images.js';
     <canvas class="build-canvas" aria-hidden="true"></canvas>
     {sequence.stages.map((s, i) => {
       // La primera imagen carga de inmediato; el resto recibe su srcset desde JS, después de los cuadros.
+      // Etapa sin foto (still: null): un <img> vacío mantiene los índices; queda visible el cuadro del video.
+      if (!s.still) return <img class="build-still" data-still={i} alt="" />;
       const img = images[s.still];
       const set = (value: string) => (i === 0 ? { srcset: value } : { 'data-srcset': value });
       return (
@@ -49,7 +51,7 @@ import { srcset, coverSizes } from '../lib/images.js';
   .build { position: relative; height: 900vh; }
   .build-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
   .build-canvas, .build-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .build-still { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  .build-still { opacity: 0; pointer-events: none; }
   .build-still[data-still="0"] { opacity: 1; }
   .build-shade { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(0,0,0,.55) 100%),
@@ -168,7 +170,7 @@ import { srcset, coverSizes } from '../lib/images.js';
     root.querySelectorAll<HTMLSourceElement>('source[data-srcset]').forEach((s) => {
       s.srcset = s.dataset.srcset!; s.removeAttribute('data-srcset');
     });
-    stills.forEach((el) => { if (!el.getAttribute('src')) el.src = el.dataset.src!; });
+    stills.forEach((el) => { if (el.dataset.src && !el.getAttribute('src')) el.src = el.dataset.src; });
   }
 
   // ---------- Dibujo en canvas con encuadre tipo "cover" ----------
@@ -214,6 +216,9 @@ import { srcset, coverSizes } from '../lib/images.js';
   const tl = gsap.timeline({ defaults: { ease: 'none' } });
   const marks = seq.stages.map((s: any) => s.frame - 1);
   const HOLD = 0.45;
+  const FADE_IN = 0.3, FADE_OUT = 0.2; // fracción de cada transición (de duración 1) que dura el fundido de la foto
+  // La opacidad de las fotos la maneja la línea de tiempo, no la transición CSS.
+  stills.forEach((el) => (el.style.transition = 'none'));
   tl.to({}, { duration: HOLD });
   for (let i = 0; i < marks.length - 1; i++) {
     tl.addLabel(`t${i}`);
@@ -228,9 +233,11 @@ import { srcset, coverSizes } from '../lib/images.js';
       tl.to(state, hudTween, `t${i}`);
       tl.fromTo(stills[i + 1], { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 1 }, `t${i}`);
     } else {
-      tl.call(() => stills.forEach((el) => (el.style.opacity = '0')), undefined, `t${i}`);
+      // La foto nítida sigue al scroll: se desvanece al arrancar la transición y la siguiente aparece en su último tramo,
+      // así el cambio de calidad entre el video y la foto no se nota de golpe.
       tl.to(state, { ...hudTween, frame: marks[i + 1] }, `t${i}`);
-      tl.call(() => { stills[i + 1].style.opacity = '1'; }, undefined, `t${i}+=1`);
+      tl.to(stills[i], { opacity: 0, duration: FADE_OUT }, `t${i}`);
+      tl.fromTo(stills[i + 1], { opacity: 0 }, { opacity: 1, duration: FADE_IN, immediateRender: false }, `t${i}+=${1 - FADE_IN}`);
     }
     tl.to({}, { duration: HOLD });
   }

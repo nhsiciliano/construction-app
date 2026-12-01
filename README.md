@@ -12,7 +12,13 @@ npm run dev
 ## Cómo funciona la secuencia de obra
 - `src/data/sequence.json` define las 7 etapas y sus imágenes nítidas (`public/stills`).
 - **Modo fundidos** (`frameCount: 0`): pasa de una etapa a otra con fundido cruzado y leve zoom.
-- **Modo timelapse** (`frameCount: N`): dibuja en canvas los cuadros `public/frames/f_0001.webp…` y al final de cada etapa muestra la imagen nítida. Cada `stages[i].frame` es el número de cuadro donde termina esa etapa.
+- **Modo timelapse** (`frameCount: N`): dibuja en canvas los cuadros `public/frames/f_0001.webp…` y en el último tramo de cada transición funde, siguiendo el scroll, la imagen nítida de la etapa. Cada `stages[i].frame` es el número de cuadro donde termina esa etapa (1, 61, 121… 361: 60 cuadros por transición). Con `"still": null` una etapa no muestra imagen nítida y queda el cuadro del video.
+
+### De dónde salen los cuadros
+- `assets-src/hero-video/assets/stages/*.png`: las 7 fotos de etapa (2400×1350), alineadas al píxel: misma cámara y entorno idéntico, solo cambia la torre (mismo centro y ancho en todas). Las mismas fotos, en WebP, son `public/stills/`.
+- `assets-src/hero-video/`: proyecto de [HyperFrames](https://hyperframes.heygen.com) que arma el timelapse con esas fotos. Cada etapa se revela sobre la anterior con una franja que nace en la costanera y se abre hacia arriba (la obra) y hacia abajo (el reflejo); el último pasaje es un fundido a la noche. Las alturas de cada franja salen de medir qué filas cambian entre etapas (ver `index.html`).
+- Para regenerar: en `assets-src/hero-video/`, `npx hyperframes render --format png-sequence --fps 30 -o renders/frames` (361 PNG a 1920×1080, ignorados por git); después pasarlos a `public/frames/f_NNNN.webp` en 1600×900 (WebP q88) y correr `npm run images`.
+- La secuencia anterior (clips de video a 1280×720 con la torre retocada) está en el historial de git, antes de este cambio.
 - Textos de cada etapa, tecnología, amenities y unidades: `src/data/content.js`.
 
 ## Imágenes optimizadas

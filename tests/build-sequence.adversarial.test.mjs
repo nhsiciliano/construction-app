@@ -45,7 +45,7 @@ async function mount({ portrait = false, saveData = false, effectiveType = '4g' 
       get src() { return attrs.src; },
     };
   });
-  const sources = seq.stages.flatMap((s, i) => (i === 0 ? [] : [`${s.still}-m`, `${s.still}-set`]).map((v) => {
+  const sources = seq.stages.flatMap((s, i) => (i === 0 || !s.still ? [] : [`${s.still}-m`, `${s.still}-set`]).map((v) => {
     const node = { dataset: { srcset: v }, removeAttribute: (k) => { if (k === 'data-srcset') delete node.dataset.srcset; } };
     Object.defineProperty(node, 'srcset', { set: (x) => log.push(`srcset:${x}`) });
     return node;
@@ -132,8 +132,8 @@ test('stills 1..6 no se piden antes de terminar la pasada gruesa', async () => {
   const coarse = Math.floor((seq.frameCount - 1) / 4);
   const framesBefore = s.log.slice(0, firstStill).filter((l) => l.startsWith('frame:')).length;
   assert.ok(framesBefore >= 1 + coarse, `stills pedidos tras ${framesBefore} cuadros, se esperaban >= ${1 + coarse}`);
-  assert.equal(s.log.filter((l) => l.startsWith('still:')).length, seq.stages.length - 1);
-  assert.equal(s.log.filter((l) => l.startsWith('srcset:')).length, (seq.stages.length - 1) * 2);
+  assert.equal(s.log.filter((l) => l.startsWith('still:')).length, seq.stages.slice(1).filter((x) => x.still).length);
+  assert.equal(s.log.filter((l) => l.startsWith('srcset:')).length, seq.stages.slice(1).filter((x) => x.still).length * 2);
 });
 
 test('modo liviano (saveData / 2g): cero cuadros y stills inmediatos', async () => {
@@ -141,7 +141,7 @@ test('modo liviano (saveData / 2g): cero cuadros y stills inmediatos', async () 
     const s = await mount({ portrait: false, ...opts });
     await s.drain();
     assert.deepEqual(s.frameReqs(), [], JSON.stringify(opts));
-    assert.equal(s.log.filter((l) => l.startsWith('still:')).length, seq.stages.length - 1);
+    assert.equal(s.log.filter((l) => l.startsWith('still:')).length, seq.stages.slice(1).filter((x) => x.still).length);
   }
 });
 

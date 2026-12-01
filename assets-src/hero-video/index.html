@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /*
+        Timelapse del hero: las 7 fotos de etapa (assets-src/stages-v2) están alineadas al píxel,
+        así que cada etapa se revela sobre la anterior con una franja que nace en la costanera
+        (--wl) y se abre hacia arriba (la obra) y hacia abajo (su reflejo en el agua) al mismo ritmo.
+        Cada transición dura 2 s = 60 cuadros a 30 fps; las etapas caen en los cuadros 1, 61, 121… 361.
+      */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 100%; height: 100%; }
+            img.stage {
+        position: absolute; inset: 0;
+        --wl: 912px; /* fila entre la base de la torre (891) y el agua (933), a 1080 de alto */
+        --e: 18px;   /* borde suave de la franja */
+        --u: 0px;    /* media altura de la franja: 0 = oculta */
+        display: block; width: 1920px; height: 1080px;
+        -webkit-mask-image: linear-gradient(to bottom,
+          transparent calc(var(--wl) - var(--u) - var(--e)), #000 calc(var(--wl) - var(--u)),
+          #000 calc(var(--wl) + var(--u)), transparent calc(var(--wl) + var(--u) + var(--e)));
+        mask-image: linear-gradient(to bottom,
+          transparent calc(var(--wl) - var(--u) - var(--e)), #000 calc(var(--wl) - var(--u)),
+          #000 calc(var(--wl) + var(--u)), transparent calc(var(--wl) + var(--u) + var(--e)));
+        mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+        opacity: 0;
+      }
+      #s0 { -webkit-mask-image: none; mask-image: none; opacity: 1; }
+      #s6 { -webkit-mask-image: none; mask-image: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.0333" data-width="1920" data-height="1080">
+      <img id="s0" class="stage clip" data-start="0" data-duration="12.0333" data-track-index="0" style="z-index:0" src="assets/stages/s0-terreno.png" alt="" />
+      <img id="s1" class="stage clip" data-start="0" data-duration="12.0333" data-track-index="1" style="z-index:1" src="assets/stages/s1-cimientos.png" alt="" />
+      <img id="s2" class="stage clip" data-start="0" data-duration="12.0333" data-track-index="2" style="z-index:2" src="assets/stages/s2-estructura.png" alt="" />
+      <img id="s3" class="stage clip" data-start="0" data-duration="12.0333" data-track-index="3" style="z-index:3" src="assets/stages/s3-envolvente.png" alt="" />
+      <img id="s4" class="stage clip" data-start="0" data-duration="12.0333" data-track-index="4" style="z-index:4" src="assets/stages/s4-coronamiento.png" alt="" />
+      <img id="s5" class="stage clip" data-start="0" data-duration="12.0333" data-track-index="5" style="z-index:5" src="assets/stages/s5-terminada.png" alt="" />
+      <img id="s6" class="stage clip" data-start="0" data-duration="12.0333" data-track-index="6" style="z-index:6" src="assets/stages/s6-noche.png" alt="" />
+    </div>
+    <script>
+      const T = 2; // segundos por transición
+      const FULL = '1100px';
+      // Desde y hasta qué media altura se abre la franja en cada pasaje (medido sobre las diferencias
+      // entre etapas): empieza donde las dos fotos todavía son iguales y termina pasando la fila más alta que cambia.
+      const sweeps = [
+        { img: '#s1', from: 0, to: 170 },   // terreno → cimientos (solo el nivel del suelo)
+        { img: '#s2', from: 0, to: 790 },   // → estructura y grúa
+        { img: '#s3', from: 0, to: 935 },   // → envolvente
+        { img: '#s4', from: 215, to: 935 }, // → coronamiento (solo cambia de la fila 679 hacia arriba)
+        { img: '#s5', from: 724, to: 935 }, // → terminada (solo el remate)
+      ];
+      const tl = gsap.timeline({ paused: true });
+      sweeps.forEach((s, i) => {
+        const t0 = i * T;
+        tl.set(s.img, { opacity: 1, '--u': `${s.from}px` }, t0);
+        tl.to(s.img, { '--u': `${s.to}px`, duration: T, ease: 'power1.inOut' }, t0);
+        tl.set(s.img, { '--u': FULL }, t0 + T);
+      });
+      tl.fromTo('#s6', { opacity: 0 }, { opacity: 1, duration: T, ease: 'sine.inOut' }, 5 * T);
+      tl.set({}, {}, 12.0333);
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

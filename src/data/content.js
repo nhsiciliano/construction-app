@@ -66,8 +66,8 @@ export const amenities = [
 ];
 
 export const units = [
-  { id: 'a', name: '2 ambientes', floors: 'Pisos 2 a 14', area: '58 – 72 m²', note: 'Balcón corrido y cocina integrada.' },
-  { id: 'b', name: '3 ambientes', floors: 'Pisos 15 a 28', area: '96 – 118 m²', note: 'Dos frentes y suite principal con vestidor.' },
-  { id: 'c', name: 'Semipiso 4 ambientes', floors: 'Pisos 29 a 39', area: '162 – 188 m²', note: 'Vista doble al río y al dique.' },
-  { id: 'd', name: 'Penthouse', floors: 'Pisos 40 y 41', area: '310 m²', note: 'Doble altura, terraza propia y pileta privada.' },
+  { id: 'a', img: '/media/u-2amb.webp', alt: 'Living comedor de 2 ambientes con cocina integrada y balcón al dique', name: '2 ambientes', floors: 'Pisos 2 a 14', area: '58 – 72 m²', note: 'Balcón corrido y cocina integrada.' },
+  { id: 'b', img: '/media/living.webp', alt: 'Living de 3 ambientes con vista al dique y al río', name: '3 ambientes', floors: 'Pisos 15 a 28', area: '96 – 118 m²', note: 'Dos frentes y suite principal con vestidor.' },
+  { id: 'c', img: '/media/u-semipiso.webp', alt: 'Living en esquina de un semipiso con vista doble al río y al dique', name: 'Semipiso 4 ambientes', floors: 'Pisos 29 a 39', area: '162 – 188 m²', note: 'Vista doble al río y al dique.' },
+  { id: 'd', img: '/media/u-penthouse.webp', alt: 'Living de doble altura del penthouse con terraza y pileta privada', name: 'Penthouse', floors: 'Pisos 40 y 41', area: '310 m²', note: 'Doble altura, terraza propia y pileta privada.' },
 ];

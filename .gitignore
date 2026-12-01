@@ -14,3 +14,7 @@ npm-debug.log*
 
 # Sistema
 .DS_Store
+
+# HyperFrames: renders y caché locales (se regeneran con el render)
+assets-src/hero-video/renders/
+assets-src/hero-video/.hyperframes/
