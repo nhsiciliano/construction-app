@@ -217,8 +217,6 @@ import { srcset, coverSizes } from '../lib/images.js';
   const marks = seq.stages.map((s: any) => s.frame - 1);
   const HOLD = 0.45;
   const FADE_IN = 0.3, FADE_OUT = 0.2; // fracción de cada transición (de duración 1) que dura el fundido de la foto
-  // La opacidad de las fotos la maneja la línea de tiempo, no la transición CSS.
-  stills.forEach((el) => (el.style.transition = 'none'));
   tl.to({}, { duration: HOLD });
   for (let i = 0; i < marks.length - 1; i++) {
     tl.addLabel(`t${i}`);

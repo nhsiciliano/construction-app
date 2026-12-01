@@ -165,3 +165,20 @@ test('un original reemplazado por otro con mtime más viejo (cp -p, unzip, rsync
   const { dominant } = await sharp(p('public/media/gym-640.webp')).stats();
   assert.ok(dominant.r > 200 && dominant.g < 60, `gym-640.webp sigue con el contenido viejo: ${JSON.stringify(dominant)}`);
 });
+
+test('etapa con still: null: sale con 0, no la incluye en el manifiesto ni genera variantes, y las demás sí', async () => {
+  const { root, p } = await fixture({ video: false });
+  const seqNull = { ...SEQ, stages: SEQ.stages.map((s) => (s.id === 'b' ? { ...s, still: null } : s)) };
+  await writeFile(p('src/data/sequence.json'), JSON.stringify(seqNull));
+  const r = run(root, { PATH: SAFE_PATH });
+  assert.equal(r.status, 0, r.stderr);
+  const m = await manifestOf(p);
+  assert.ok(!('null' in m) && !('/stills/b.webp' in m), Object.keys(m).join(', '));
+  assert.ok(m['/stills/a.webp'] && m['/stills/c.webp']);
+  const stills = await ls(p('public/stills'));
+  assert.deepEqual(stills.filter((f) => f.startsWith('b-')), [], stills.join(', '));
+  assert.ok(stills.includes('c-m.webp') && stills.includes('a-1280.webp'), stills.join(', '));
+  // La marca de la etapa sin foto igual tiene su cuadro celular.
+  const want = frameIndices(seqNull, 'mobile').map((i) => `f_${String(i + 1).padStart(4, '0')}.avif`);
+  assert.deepEqual(await ls(p('public/frames-mobile')), want);
+});

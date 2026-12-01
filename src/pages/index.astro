@@ -7,8 +7,12 @@ import images from '../data/images.json';
 import { srcset, smallest, coverSizes } from '../lib/images.js';
 
 // La primera imagen de la obra es lo primero que se ve: se precarga la variante que elegirá <picture>.
-const hero = images[sequence.stages[0].still];
-const night = images['/stills/s6-noche.webp'];
+// La primera y la última etapa necesitan foto (precarga, og:image y poster del drone); las del medio pueden ser `still: null`.
+const firstStill = sequence.stages[0].still, lastStill = sequence.stages.at(-1).still;
+const hero = images[firstStill], night = images[lastStill];
+if (!hero || !night) {
+  throw new Error(`sequence.json: la primera y la última etapa necesitan "still" con entrada en images.json (npm run images). Hoy: ${firstStill} / ${lastStill}`);
+}
 import { tech, amenities, units } from '../data/content.js';
 ---
 <!doctype html>
@@ -19,9 +23,9 @@ import { tech, amenities, units } from '../data/content.js';
   <title>VÉRTICE PREMIUM · Puerto Madero</title>
   <meta name="description" content="Una torre residencial de 42 pisos frente al dique en Puerto Madero. Mirala construirse a medida que bajás." />
   <meta property="og:title" content="VÉRTICE PREMIUM · Puerto Madero" />
-  <meta property="og:image" content="/stills/s6-noche.webp" />
+  <meta property="og:image" content={lastStill} />
   <link rel="preload" as="image" href={hero.portrait.src} media={sequence.mobile.media} fetchpriority="high" />
-  <link rel="preload" as="image" href={sequence.stages[0].still} imagesrcset={srcset(hero)} imagesizes={coverSizes(hero)}
+  <link rel="preload" as="image" href={firstStill} imagesrcset={srcset(hero)} imagesizes={coverSizes(hero)}
     media={`not all and ${sequence.mobile.media}`} fetchpriority="high" />
 </head>
 <body>
@@ -92,7 +96,7 @@ import { tech, amenities, units } from '../data/content.js';
         <p>Plantas pensadas para la luz del río, con terminaciones en roble, piedra y metal.</p>
       </div>
       <div class="units">
-        <div class="units-list" role="tablist" aria-label="Tipologías">
+        <div class="units-list" role="tablist" aria-label="Tipologías" aria-orientation="vertical">
           {units.map((u, i) => (
             <button class="unit-tab" role="tab" id={`unit-tab-${u.id}`} aria-controls={`unit-panel-${u.id}`}
               aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-unit={i}>
@@ -111,7 +115,7 @@ import { tech, amenities, units } from '../data/content.js';
           </div>
           {units.map((u, i) => (
             <div class="unit-info" role="tabpanel" id={`unit-panel-${u.id}`} aria-labelledby={`unit-tab-${u.id}`}
-              data-info={i} hidden={i !== 0}>
+              tabindex="0" data-info={i} hidden={i !== 0}>
               <p class="mono amber">{u.floors}</p>
               <p>{u.note}</p>
             </div>
@@ -230,12 +234,17 @@ import { tech, amenities, units } from '../data/content.js';
     const unitImgs = [...document.querySelectorAll<HTMLElement>('.unit-img')];
     const infos = [...document.querySelectorAll<HTMLElement>('.unit-info')];
     let current = 0;
+    let unitTl: ReturnType<typeof gsap.timeline> | null = null;
     function showUnit(next: number) {
       if (next === current) return;
       const from = unitImgs[current], to = unitImgs[next];
       current = next;
       tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === next)); t.tabIndex = i === next ? 0 : -1; });
       infos.forEach((el, i) => (el.hidden = i !== next));
+      // Un cambio a mitad de otro: kill() descarta la transición anterior sin disparar su onComplete
+      // (killTweensOf la dejaba vacía y su onComplete ocultaba la foto que justo volvía a entrar: A→B→A).
+      unitTl?.kill();
+      unitTl = null;
       gsap.killTweensOf([...unitImgs, ...unitImgs.map((el) => el.querySelector('img')), ...infos]);
       // Solo quedan visibles la saliente (debajo) y la entrante (encima).
       unitImgs.forEach((el) => {
@@ -243,9 +252,10 @@ import { tech, amenities, units } from '../data/content.js';
         gsap.set(el, { zIndex: el === to ? 2 : el === from ? 1 : 0, clipPath: 'none', xPercent: 0 });
         gsap.set(el.querySelector('img'), { scale: 1 });
       });
-      const done = () => from !== to && from.classList.remove('is-active');
+      // Nunca ocultar la foto de la unidad que está seleccionada ahora.
+      const done = () => unitImgs[current] !== from && from.classList.remove('is-active');
       if (reduce) return done();
-      const tl = gsap.timeline({ defaults: { duration: 1.1, ease: 'expo.inOut' }, onComplete: done });
+      const tl = (unitTl = gsap.timeline({ defaults: { duration: 1.1, ease: 'expo.inOut' }, onComplete: done }));
       tl.fromTo(to, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }, 0)
         .fromTo(to.querySelector('img'), { scale: 1.12 }, { scale: 1, duration: 1.6, ease: 'power3.out' }, 0)
         .to(from, { xPercent: -12 }, 0)

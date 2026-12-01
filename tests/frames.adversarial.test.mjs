@@ -84,9 +84,13 @@ async function centerDiff(origPath, cropPath, offset = 0) {
 }
 
 test('cuadros celulares: proporción 0.8 y contenido = recorte centrado del original', async () => {
-  // Primero, uno intermedio, el cuadro de una etapa del medio y el último, tomados de la secuencia real.
+  // Primero, uno a mitad de una transición (no es marca de etapa), el de una etapa del medio y el último,
+  // tomados de la secuencia real.
   const mob = frameIndices(seq, 'mobile');
-  for (const i of [mob[0], mob[Math.floor(mob.length / 3)], seq.stages[3].frame - 1, mob.at(-1)]) {
+  const marks = new Set(seq.stages.map((s) => s.frame - 1));
+  const middle = mob.find((i) => i > mob.length / 3 && !marks.has(i));
+  assert.ok(middle !== undefined, 'hace falta un cuadro celular que no sea marca de etapa');
+  for (const i of [mob[0], middle, seq.stages[3].frame - 1, mob.at(-1)]) {
     const orig = pub(framePath(seq.framePath, i, seq.pad)), crop = pub(framePath(seq.mobile.framePath, i, seq.pad));
     const m = await sharp(crop).metadata();
     assert.ok(Math.abs(m.width / m.height - seq.mobile.aspect) < 0.005, `${crop} ${m.width}x${m.height}`);

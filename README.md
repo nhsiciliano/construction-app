@@ -12,7 +12,7 @@ npm run dev
 ## Cómo funciona la secuencia de obra
 - `src/data/sequence.json` define las 7 etapas y sus imágenes nítidas (`public/stills`).
 - **Modo fundidos** (`frameCount: 0`): pasa de una etapa a otra con fundido cruzado y leve zoom.
-- **Modo timelapse** (`frameCount: N`): dibuja en canvas los cuadros `public/frames/f_0001.webp…` y en el último tramo de cada transición funde, siguiendo el scroll, la imagen nítida de la etapa. Cada `stages[i].frame` es el número de cuadro donde termina esa etapa (1, 61, 121… 361: 60 cuadros por transición). Con `"still": null` una etapa no muestra imagen nítida y queda el cuadro del video.
+- **Modo timelapse** (`frameCount: N`): dibuja en canvas los cuadros `public/frames/f_0001.webp…` y en el último tramo de cada transición funde, siguiendo el scroll, la imagen nítida de la etapa. Cada `stages[i].frame` es el número de cuadro donde termina esa etapa (1, 61, 121… 361: 60 cuadros por transición). Con `"still": null` una etapa del medio no muestra imagen nítida y queda el cuadro del video. La primera y la última etapa sí necesitan foto (precarga, `og:image` y poster del drone): si falta, el build falla con un mensaje claro. En modo liviano (ahorro de datos o 2G, sin cuadros) una etapa sin foto sigue mostrando la de la etapa anterior durante su pausa.
 
 ### De dónde salen los cuadros
 - `assets-src/hero-video/assets/stages/*.png`: las 7 fotos de etapa (2400×1350), alineadas al píxel: misma cámara y entorno idéntico, solo cambia la torre (mismo centro y ancho en todas). Las mismas fotos, en WebP, son `public/stills/`.
