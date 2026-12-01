@@ -1,0 +1,53 @@
+---
+// Quién desarrolla, construye y respalda el proyecto.
+import { desarrolladora } from '../data/vertice';
+import { n } from '../lib/format';
+
+const { trayectoria: t, equipo: e } = desarrolladora;
+const cifras = [
+  { v: n(t.proyectosEntregados), l: 'Proyectos entregados' },
+  { v: `${n(t.m2Construidos)} m²`, l: 'Construidos' },
+  { v: n(t.familias), l: 'Familias' },
+];
+const roles = [
+  ['Desarrollo', desarrolladora.nombre],
+  ['Arquitectura', e.arquitectura],
+  ['Construcción', e.construccion],
+  ['Paisajismo', e.paisajismo],
+  ['Fiduciario', e.fiduciario],
+  ['Comercialización', e.comercializacion],
+];
+---
+<section id="desarrolladora" class="section">
+  <div class="section-head reveal">
+    <h2 class="serif">{desarrolladora.nombre}.</h2>
+    <p>{desarrolladora.descripcion} Desde {desarrolladora.fundada}.</p>
+  </div>
+  <div class="dev">
+    <dl class="dev-cifras">
+      {cifras.map((c) => (
+        <div class="reveal"><dt class="mono">{c.l}</dt><dd class="serif">{c.v}</dd></div>
+      ))}
+    </dl>
+    <div class="dev-equipo reveal">
+      <p class="mono amber">Equipo del proyecto</p>
+      <dl>
+        {roles.map(([rol, quien]) => (<div><dt>{rol}</dt><dd>{quien}</dd></div>))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-head h2 { font-size: clamp(36px, 5vw, 76px); }
+  .dev { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; }
+  .dev-cifras { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .dev-cifras > div { display: flex; flex-direction: column-reverse; gap: 8px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .dev-cifras dt { color: var(--muted); }
+  .dev-cifras dd { font-size: clamp(40px, 5vw, 72px); line-height: 1; }
+  .dev-equipo dl { margin-top: 16px; border-top: 1px solid var(--line); }
+  .dev-equipo dl > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .dev-equipo dt { color: var(--muted); }
+  @media (max-width: 860px) { .dev { grid-template-columns: 1fr; gap: 40px; } }
+  @media (max-width: 480px) { .dev-equipo dl > div { grid-template-columns: 1fr; gap: 2px; } }
+</style>

@@ -1,0 +1,76 @@
+---
+// Ubicación y sala de ventas. El mapa llega en un iframe diferido y arranca "dormido" (pointer-events: none)
+// para no tragarse la rueda del mouse mientras se hace scroll con Lenis; un clic lo activa.
+import { contacto, proyecto } from '../data/vertice';
+
+const { direccion: d, salaDeVentas: s } = contacto;
+const q = encodeURIComponent(`${d.calle}, ${d.ciudad}`);
+const mapa = `https://www.google.com/maps?q=${q}&z=16&output=embed`;
+const comoLlegar = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+---
+<section id="ubicacion" class="section">
+  <div class="section-head reveal">
+    <h2 class="serif">Frente al<br />Dique 3.</h2>
+    <p>{proyecto.ubicacion}. A pasos de la Costanera Sur y del Microcentro, con el río como vecino.</p>
+  </div>
+  <div class="ubi">
+    <div class="ubi-map reveal" data-map>
+      <iframe src={mapa} title={`Mapa: ${d.linea}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+      <button type="button" class="ubi-activate mono" data-map-activate>Clic para mover el mapa</button>
+    </div>
+    <div class="ubi-info reveal">
+      <address>
+        <p class="mono amber">Dirección</p>
+        <p class="serif ubi-calle">{d.calle}</p>
+        <p>{d.barrio} · {d.cp} · {d.ciudad}</p>
+      </address>
+      <div>
+        <p class="mono amber">Sala de ventas</p>
+        <p>{s.direccion}</p>
+        <dl class="ubi-horario">
+          {s.horario.map((h) => (<div><dt>{h.dias}</dt><dd>{h.horas}</dd></div>))}
+        </dl>
+      </div>
+      <div>
+        <p class="mono amber">Visitas a obra</p>
+        <p>{s.visitasAObra}.</p>
+      </div>
+      <a class="ubi-link mono" href={comoLlegar} target="_blank" rel="noopener">Cómo llegar ↗</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ubi { display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px; align-items: start; }
+  .ubi-map { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--bg-2); border: 1px solid var(--line); }
+  .ubi-map iframe { width: 100%; height: 100%; border: 0; pointer-events: none; filter: grayscale(1) invert(.9) contrast(.85) brightness(.95); }
+  .ubi-map.is-live iframe { pointer-events: auto; }
+  .ubi-activate { position: absolute; right: 16px; bottom: 16px; background: rgba(11, 11, 12, .82); color: var(--text); border: 1px solid var(--line); padding: 10px 14px; cursor: pointer; font-size: 11px; }
+  .ubi-map.is-live .ubi-activate { display: none; }
+  .ubi-info { display: grid; gap: 32px; }
+  .ubi-info address { font-style: normal; }
+  .ubi-info p:not(.mono), .ubi-info dl { color: var(--muted); }
+  .ubi-info .mono { margin-bottom: 10px; }
+  .ubi-info .ubi-calle { color: var(--text); font-size: clamp(28px, 3vw, 40px); line-height: 1.1; margin-bottom: 6px; }
+  .ubi-horario > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ubi-link { justify-self: start; border-bottom: 1px solid var(--amber); padding-bottom: 4px; color: var(--amber); }
+  @media (max-width: 860px) { .ubi { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  map?.querySelector('[data-map-activate]')?.addEventListener('click', () => {
+    map.classList.add('is-live');
+    const frame = map.querySelector('iframe');
+    frame?.removeAttribute('tabindex');
+    frame?.focus(); // el botón desaparece: el foco pasa al mapa en vez de perderse en <body>
+  });
+  // Vuelve a dormirse al salir con el mouse o, en pantallas táctiles, cuando deja de verse:
+  // así la rueda y el dedo vuelven a mover la página.
+  const sleep = () => {
+    map?.classList.remove('is-live');
+    map?.querySelector('iframe')?.setAttribute('tabindex', '-1');
+  };
+  map?.addEventListener('mouseleave', sleep);
+  if (map) new IntersectionObserver(([e]) => !e.isIntersecting && sleep()).observe(map);
+</script>

@@ -1,0 +1,32 @@
+---
+// Distribución de la torre, de la cubierta a los subsuelos (como el directorio de un ascensor).
+import { distribucion } from '../data/vertice';
+
+// Los jardines en altura atraviesan varios niveles: van aparte, como nota.
+const jardines = distribucion.find((d) => d.uso.startsWith('Jardines'));
+const niveles = distribucion.filter((d) => d !== jardines).reverse();
+const label = (p: string) => (/^\d/.test(p) ? `Piso${/\s(a|y)\s/.test(p) ? 's' : ''} ${p}` : p);
+---
+<section id="torre" class="section">
+  <div class="section-head reveal">
+    <h2 class="serif">La torre,<br />piso por piso.</h2>
+    <p>De los subsuelos con carga para autos eléctricos a la pileta del piso 42: cada nivel tiene una función.</p>
+  </div>
+  <ol class="torre">
+    {niveles.map((d) => (
+      <li class="torre-row reveal">
+        <span class="mono amber">{label(d.pisos)}</span>
+        <span>{d.uso}</span>
+      </li>
+    ))}
+  </ol>
+  {jardines && <p class="torre-note mono reveal">{label(jardines.pisos)} · {jardines.uso}</p>}
+</section>
+
+<style>
+  .torre { list-style: none; border-top: 1px solid var(--line); }
+  .torre-row { display: grid; grid-template-columns: minmax(160px, 1fr) 2.4fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .torre-row span:last-child { color: var(--muted); }
+  .torre-note { margin-top: 20px; color: var(--muted); }
+  @media (max-width: 640px) { .torre-row { grid-template-columns: 1fr; gap: 6px; } }
+</style>

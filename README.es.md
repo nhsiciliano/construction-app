@@ -4,13 +4,14 @@
 
 Landing de una torre residencial de 42 pisos sobre el Dique 3 de Puerto Madero (Buenos Aires). A medida que el visitante hace scroll, la torre se construye frente a sus ojos, desde el lote vacío hasta el edificio terminado de noche. La costanera, el cielo y el reflejo en el río no se mueven.
 
-Proyecto en etapa de negociación. Diseño y desarrollo: **OnionDev**. Imágenes y video generados con IA.
+Preventa abierta. Diseño y desarrollo: **OnionDev**. Imágenes y video generados con IA.
 
 ## Lo más destacado
 - **Timelapse de obra guiado por el scroll.** Un canvas fijo reproduce 361 cuadros atados al scroll (GSAP ScrollTrigger + Lenis). Son siete etapas de obra, cada una con su texto, su HUD de avance y su fecha.
 - **Etapas alineadas al píxel.** Las siete fotos de etapa comparten la misma cámara y un entorno idéntico. Solo cambia la torre, siempre con el mismo centro y el mismo ancho. El timelapse se arma con esas fotos, así que cada cuadro tiene la misma nitidez que ellas.
 - **Foto nítida en cada etapa.** Al llegar a cada etapa, la foto en alta resolución aparece con el scroll y se va cuando empieza la transición siguiente.
 - **Tipologías con transición.** Son cuatro unidades: 2 ambientes, 3 ambientes, semipiso y penthouse. Cada una tiene su foto de interior, que entra con una cortina y un zoom leve. Las pestañas son accesibles (teclado y ARIA) y respetan la preferencia de reducir movimiento.
+- **Todo lo que pregunta un comprador.** Ficha del proyecto, la torre piso por piso, superficies y ambientes de cada unidad, precios y disponibilidad de preventa, planes de pago, ubicación con mapa, desarrolladora y equipo, preguntas frecuentes y contacto directo (WhatsApp, teléfono, email). Todo sale de un único archivo de datos, `src/data/vertice.ts`.
 - **Pensado para celular.**
   - Los cuadros, las fotos y el video del drone tienen recortes verticales 4:5.
   - En escritorio, los cuadros se sirven en AVIF, con WebP como respaldo.
@@ -53,11 +54,15 @@ npm run preview    # sirve el build
 ## Estructura
 ```
 src/
-  pages/index.astro            Página: hero, tecnología, amenities, drone, unidades, contacto
+  pages/index.astro            Página: hero, drone, ficha, tecnología, amenities, torre, unidades, precios, ubicación, desarrolladora, preguntas, contacto
+  pages/404.astro              Página de error
+  pages/robots.txt.ts, sitemap.xml.ts  Se arman con `site` de astro.config.mjs
   components/BuildSequence.astro  Secuencia de obra con el scroll (canvas + fotos + HUD)
   components/Img.astro         <img> con srcset a partir del manifiesto
+  components/Ficha|Torre|Precios|Ubicacion|Desarrolladora|Faq.astro  Secciones de la página
   data/sequence.json           Cuadros y etapas (cuadro y foto de cada una)
-  data/content.js              Textos de etapas, tecnología, amenities y unidades
+  data/content.js              Textos de etapas, tecnología y amenities; la foto de cada pestaña de unidades
+  data/vertice.ts              Datos del proyecto: ficha, desarrolladora, contacto, tipologías, precios, formas de pago y legales
   data/images.json             Manifiesto de imágenes (generado)
   lib/                         Funciones compartidas por el navegador y el script de imágenes
 scripts/optimize-images.mjs    Optimización de imágenes y video
@@ -71,6 +76,13 @@ tests/                         Tests con node:test, incluidos los adversariales
 - Una etapa del medio puede tener `"still": null`; en ese caso muestra el cuadro del video en lugar de una foto.
 - La primera y la última etapa necesitan foto (precarga, `og:image` y poster del drone). Si falta, el build falla con un mensaje claro.
 - En modo liviano, una etapa sin foto sigue mostrando la de la etapa anterior durante su pausa.
+
+## Datos del proyecto
+`src/data/vertice.ts` es la fuente de cifras, precios, contacto y aviso legal. Las pocas cifras escritas en los textos de las etapas (`content.js`) se comparan con ese archivo en los tests. Cada pestaña de unidades de `content.js` se une con sus tipos, su resumen de precios y su disponibilidad por el nombre (`2 ambientes`, `3 ambientes`, `Semipiso 4 ambientes`, `Penthouse`); si falta alguno, el build falla. Los datos son ficticios (proyecto de portfolio).
+
+## SEO
+- `site` en `astro.config.mjs` (`https://verticepremium.vercel.app`) define la URL canónica, las imágenes absolutas de Open Graph y Twitter, `robots.txt`, `sitemap.xml` y el JSON-LD (`ApartmentComplex`, sin precios).
+- `public/og.jpg` (1200×630) es un recorte de la foto nocturna; `public/favicon.svg` y `apple-touch-icon.png` son los íconos.
 
 ## Imágenes optimizadas
 Los originales de `public/` no se tocan. `npm run images` escribe:
@@ -90,6 +102,7 @@ Usan `node:test`, sin dependencias extra:
 - Los del script trabajan sobre copias en la carpeta temporal del sistema.
 - Los de transiciones manejan las líneas de tiempo reales de GSAP.
 - Los de assets comprueban que el cuadro de cada etapa coincida con su foto.
+- Los de SEO y datos comprueban URLs absolutas, JSON-LD, robots y sitemap, el aviso legal y que las cuentas de `vertice.ts` cierren.
 
 ## Ramas
 - `develop`: trabajo del día a día; todos los cambios entran primero acá.

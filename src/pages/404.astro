@@ -1,0 +1,29 @@
+---
+import '../styles/global.css';
+import { proyecto } from '../data/vertice';
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Página no encontrada · {proyecto.nombre}</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0b0b0c" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <main class="nf">
+    <p class="mono amber">Error 404 · Piso inexistente</p>
+    <h1 class="serif">Este piso<br />todavía no se construyó.</h1>
+    <p>La página que buscás no existe o cambió de lugar.</p>
+    <a class="mono" href="/">← Volver a {proyecto.nombre}</a>
+  </main>
+  <style>
+    .nf { min-height: 100vh; display: grid; align-content: center; gap: 24px; padding: var(--pad); }
+    .nf h1 { font-size: clamp(44px, 8vw, 120px); line-height: .95; }
+    .nf p:not(.mono) { color: var(--muted); }
+    .nf a { justify-self: start; border-bottom: 1px solid var(--amber); padding-bottom: 4px; color: var(--amber); }
+  </style>
+</body>
+</html>

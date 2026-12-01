@@ -14,16 +14,73 @@ if (!hero || !night) {
   throw new Error(`sequence.json: la primera y la última etapa necesitan "still" con entrada en images.json (npm run images). Hoy: ${firstStill} / ${lastStill}`);
 }
 import { tech, amenities, units } from '../data/content.js';
+import { proyecto, contacto, tipos, precios, legales } from '../data/vertice';
+import { usd, m2, m2d } from '../lib/format';
+import Ficha from '../components/Ficha.astro';
+import Torre from '../components/Torre.astro';
+import Precios from '../components/Precios.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import Desarrolladora from '../components/Desarrolladora.astro';
+import Faq from '../components/Faq.astro';
+
+// Cada pestaña de unidades se une con sus tipos, su resumen de precios y su disponibilidad por el nombre de la tipología.
+const unitData = units.map((u) => {
+  const ts = tipos.filter((t) => t.tipologia === u.name);
+  const resumen = precios.resumen.find((r) => r.tipologia === u.name);
+  const disp = precios.disponibilidad.find((d) => d.tipologia === u.name);
+  if (!ts.length || !resumen || !disp) throw new Error(`vertice.ts no tiene tipos, precios o disponibilidad para "${u.name}"`);
+  const pisos = [...new Set(ts.map((t) => t.pisos))].join(' · ');
+  return { ...u, tipos: ts, resumen, disp, pisos: `Piso${/\s(a|y)\s/.test(pisos) ? 's' : ''} ${pisos}` };
+});
+
+// SEO: URLs absolutas a partir de `site` (astro.config.mjs).
+const title = `${proyecto.nombre} · Puerto Madero`;
+const description = `Torre residencial de ${proyecto.pisos} pisos frente al Dique 3 de Puerto Madero: ${proyecto.unidades} residencias, de 2 ambientes a penthouses. ${proyecto.estado}.`;
+const canonical = new URL('/', Astro.site).href;
+const ogImage = new URL('/og.jpg', Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ApartmentComplex',
+  name: proyecto.nombre,
+  description,
+  url: canonical,
+  image: ogImage,
+  numberOfAccommodationUnits: proyecto.unidades,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: contacto.direccion.calle,
+    addressLocality: contacto.direccion.ciudad,
+    postalCode: contacto.direccion.cp,
+    addressCountry: 'AR',
+  },
+};
 ---
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VÉRTICE PREMIUM · Puerto Madero</title>
-  <meta name="description" content="Una torre residencial de 42 pisos frente al dique en Puerto Madero. Mirala construirse a medida que bajás." />
-  <meta property="og:title" content="VÉRTICE PREMIUM · Puerto Madero" />
-  <meta property="og:image" content={lastStill} />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#0b0b0c" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_AR" />
+  <meta property="og:site_name" content={proyecto.nombre} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="La torre VÉRTICE PREMIUM iluminada de noche frente al Dique 3" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
   <link rel="preload" as="image" href={hero.portrait.src} media={sequence.mobile.media} fetchpriority="high" />
   <link rel="preload" as="image" href={firstStill} imagesrcset={srcset(hero)} imagesizes={coverSizes(hero)}
     media={`not all and ${sequence.mobile.media}`} fetchpriority="high" />
@@ -34,9 +91,11 @@ import { tech, amenities, units } from '../data/content.js';
   <header class="site-header">
     <a href="#obra" class="brand">VÉRTICE<small>PREMIUM</small></a>
     <nav class="nav mono">
-      <a href="#tecnologia">Tecnología</a>
-      <a href="#amenities">Amenities</a>
+      <a href="#tecnologia" class="nav-wide">Tecnología</a>
+      <a href="#amenities" class="nav-wide">Amenities</a>
       <a href="#unidades">Unidades</a>
+      <a href="#precios">Precios</a>
+      <a href="#ubicacion">Ubicación</a>
       <a href="#contacto">Contacto</a>
     </nav>
   </header>
@@ -52,9 +111,11 @@ import { tech, amenities, units } from '../data/content.js';
       </video>
       <div class="drone-copy">
         <p class="mono amber">Puerto Madero · Dique 3</p>
-        <h2 class="serif">42 pisos sobre el río.</h2>
+        <h2 class="serif">{proyecto.pisos} pisos sobre el río.</h2>
       </div>
     </section>
+
+    <Ficha />
 
     <section id="tecnologia" class="section">
       <div class="section-head reveal">
@@ -90,17 +151,19 @@ import { tech, amenities, units } from '../data/content.js';
       </div>
     </section>
 
+    <Torre />
+
     <section id="unidades" class="section units-section">
       <div class="section-head reveal">
-        <h2 class="serif">126 residencias.<br />Cuatro formas de vivir.</h2>
+        <h2 class="serif">{proyecto.unidades} residencias.<br />Cuatro formas de vivir.</h2>
         <p>Plantas pensadas para la luz del río, con terminaciones en roble, piedra y metal.</p>
       </div>
       <div class="units">
         <div class="units-list" role="tablist" aria-label="Tipologías" aria-orientation="vertical">
-          {units.map((u, i) => (
+          {unitData.map((u, i) => (
             <button class="unit-tab" role="tab" id={`unit-tab-${u.id}`} aria-controls={`unit-panel-${u.id}`}
               aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-unit={i}>
-              <span class="serif">{u.name}</span><span class="mono">{u.area}</span>
+              <span class="serif">{u.name}</span><span class="mono">{u.resumen.m2} m²</span>
             </button>
           ))}
         </div>
@@ -113,16 +176,37 @@ import { tech, amenities, units } from '../data/content.js';
               </div>
             ))}
           </div>
-          {units.map((u, i) => (
+          {unitData.map((u, i) => (
             <div class="unit-info" role="tabpanel" id={`unit-panel-${u.id}`} aria-labelledby={`unit-tab-${u.id}`}
               tabindex="0" data-info={i} hidden={i !== 0}>
-              <p class="mono amber">{u.floors}</p>
-              <p>{u.note}</p>
+              <p class="mono amber">{u.pisos} · {u.disp.disponibles} de {u.disp.total} disponibles</p>
+              {u.tipos.map((t) => (
+                <article class="unit-tipo">
+                  <div class="unit-tipo-head">
+                    <h3 class="serif">{t.nombre}</h3>
+                    <p class="mono">Desde {usd(t.precioDesde)}</p>
+                  </div>
+                  <p>{t.orientacion} · {m2(t.m2Totales)} totales ({m2(t.m2Cubiertos)} cubiertos + {m2(t.m2Semicubiertos)} semicubiertos)</p>
+                  <ul class="unit-tags mono">{t.destacados.map((d) => <li>{d}</li>)}</ul>
+                  <details class="unit-amb">
+                    <summary class="mono">Superficies y ambientes</summary>
+                    <table>
+                      <thead class="mono"><tr><th scope="col">Ambiente</th><th scope="col">Medidas</th><th scope="col">Sup.</th></tr></thead>
+                      <tbody>{t.ambientes.map((a) => <tr><th scope="row">{a.nombre}</th><td>{a.medidas}</td><td>{m2d(a.m2)}</td></tr>)}</tbody>
+                    </table>
+                  </details>
+                </article>
+              ))}
             </div>
           ))}
         </div>
       </div>
     </section>
+
+    <Precios />
+    <Ubicacion />
+    <Desarrolladora />
+    <Faq />
 
     <section id="contacto" class="section contact">
       <div class="section-head reveal">
@@ -137,12 +221,25 @@ import { tech, amenities, units } from '../data/content.js';
         </label>
         <button type="submit" class="mono">Solicitar información →</button>
       </form>
+      <p class="contact-privacy reveal">Formulario de demostración: los datos que escribas no se envían ni se guardan.</p>
+      <ul class="contact-channels reveal">
+        <li><span class="mono">WhatsApp</span><a href={contacto.whatsapp.href} target="_blank" rel="noopener">{contacto.whatsapp.display}</a></li>
+        <li><span class="mono">Teléfono</span><a href={contacto.telefono.href}>{contacto.telefono.display}</a></li>
+        <li><span class="mono">Email</span><a href={`mailto:${contacto.email}`}>{contacto.email}</a></li>
+        <li><span class="mono">Instagram</span><a href={`https://instagram.com/${contacto.instagram.replace('@', '')}`} target="_blank" rel="noopener">{contacto.instagram}</a></li>
+      </ul>
     </section>
   </main>
 
+  <a class="wa-float mono" href={contacto.whatsapp.href} target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 16.4c-1.4 0-2.8-.4-4-1.1l-.3-.2-2.7.7.7-2.6-.2-.3A7.4 7.4 0 1 1 12 19.4Z"/></svg>
+    <span>WhatsApp</span>
+  </a>
+
   <footer class="footer mono">
-    <span>VÉRTICE PREMIUM · Proyecto en etapa de negociación</span>
+    <span>VÉRTICE PREMIUM · Preventa abierta</span>
     <span>Imágenes y video generados con IA · Diseño y desarrollo: OnionDev</span>
+    <p class="footer-legal">{legales}</p>
   </footer>
 
   <style>
@@ -175,7 +272,9 @@ import { tech, amenities, units } from '../data/content.js';
     .amen-item p { color: var(--muted); font-size: 15px; }
     @media (max-width: 860px) { .amen-item { grid-column: 1 / -1 !important; margin-top: 0 !important; } }
 
-    .units { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; }
+    .units { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: start; }
+    .units-list { position: sticky; top: 96px; }
+    .units-media { scroll-margin-top: 96px; }
     .unit-tab { display: flex; justify-content: space-between; align-items: baseline; width: 100%; padding: 26px 0; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--muted); cursor: pointer; text-align: left; transition: color .3s, padding .3s; }
     .unit-tab .serif { font-size: clamp(24px, 2.6vw, 36px); }
     .unit-tab[aria-selected='true'] { color: var(--text); padding-left: 14px; }
@@ -185,7 +284,20 @@ import { tech, amenities, units } from '../data/content.js';
     .unit-img.is-active { visibility: visible; }
     .unit-img img { width: 100%; height: 100%; object-fit: cover; }
     .unit-info { padding-top: 20px; color: var(--muted); }
-    @media (max-width: 860px) { .units { grid-template-columns: 1fr; } }
+    .unit-tipo { padding: 24px 0; border-bottom: 1px solid var(--line); }
+    .unit-tipo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+    .unit-tipo h3 { font-size: clamp(22px, 2vw, 28px); color: var(--text); }
+    .unit-tipo-head .mono { color: var(--amber); }
+    .unit-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; font-size: 10px; }
+    .unit-tags li { border: 1px solid var(--line); padding: 5px 10px; color: var(--text); }
+    .unit-amb summary { cursor: pointer; color: var(--text); width: fit-content; border-bottom: 1px solid var(--amber); padding-bottom: 2px; }
+    .unit-amb summary:focus-visible { outline: 1px solid var(--amber); outline-offset: 4px; }
+    .unit-amb table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    .unit-amb th, .unit-amb td { text-align: left; font-weight: 400; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+    .unit-amb thead th { color: var(--muted); font-size: 10px; }
+    .unit-amb tbody th { color: var(--text); }
+    .unit-amb td:last-child, .unit-amb thead th:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
+    @media (max-width: 860px) { .units { grid-template-columns: 1fr; } .units-list { position: static; } }
 
     .contact-form { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 24px; align-items: end; }
     .contact-form label { display: grid; gap: 10px; color: var(--muted); }
@@ -195,8 +307,60 @@ import { tech, amenities, units } from '../data/content.js';
     .contact-form button { background: var(--amber); color: #111; border: 0; padding: 16px 24px; cursor: pointer; }
     @media (max-width: 860px) { .contact-form { grid-template-columns: 1fr; } }
 
+    .contact-privacy { margin-top: 18px; color: var(--muted); font-size: 13px; }
+    .contact-channels { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--line); }
+    .contact-channels li { display: grid; gap: 8px; }
+    .contact-channels .mono { color: var(--muted); }
+    .contact-channels a { overflow-wrap: anywhere; transition: color .2s; }
+    .contact-channels a:hover { color: var(--amber); }
+    @media (max-width: 860px) { .contact-channels { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .contact-channels { grid-template-columns: 1fr; } }
+
+    .wa-float { position: fixed; right: var(--pad); bottom: 24px; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+      background: var(--amber); color: #111; font-size: 11px; opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden;
+      transition: opacity .4s, transform .4s, visibility 0s .4s; }
+    /* Oculto también con visibility: así no queda en el orden de Tab ni lo anuncian los lectores de pantalla. */
+    .wa-float.is-on { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+    @media (max-width: 480px) { .wa-float span { display: none; } .wa-float { padding: 14px; } }
+    @media (max-width: 860px) { .footer { padding-bottom: 96px; } } /* lugar para el botón de WhatsApp */
+
     .footer { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 28px var(--pad); border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .footer-legal { flex-basis: 100%; font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none; opacity: .8; max-width: 90ch; }
   </style>
+
+  <script>
+    // Contenido que cambia de alto (pestañas de unidades, <details>) corre todo lo que está debajo:
+    // se recalculan los ScrollTrigger para que las apariciones y el pin sigan en su lugar.
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    gsap.registerPlugin(ScrollTrigger);
+    let t = 0, first = true;
+    new ResizeObserver(() => {
+      if (first) return void (first = false);
+      clearTimeout(t);
+      t = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    }).observe(document.querySelector('main')!);
+    // Unidades: si al cambiar de pestaña la foto quedó arriba, fuera de pantalla (pasa al venir desde abajo
+    // de un panel largo, porque el panel nuevo puede ser más corto), se vuelve a encuadrar la foto.
+    // Espera a que pase el ScrollTrigger.refresh() del ResizeObserver (150 ms): el refresh vuelve a fijar
+    // el scroll y cortaría un desplazamiento suave que haya empezado antes.
+    const unitsMedia = document.querySelector<HTMLElement>('.units-media');
+    let rt = 0;
+    const reframe = () => {
+      clearTimeout(rt);
+      rt = window.setTimeout(() => {
+        if (unitsMedia && unitsMedia.getBoundingClientRect().top < 0)
+          unitsMedia.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }, 320);
+    };
+    const unitsList = document.querySelector('.units-list');
+    unitsList?.addEventListener('click', reframe);
+    unitsList?.addEventListener('keydown', (e) => /^(Arrow|Home|End)/.test((e as KeyboardEvent).key) && reframe());
+    // Botón de WhatsApp: aparece cuando termina el recorrido de la obra (al llegar al plano de drone).
+    const wa = document.querySelector('.wa-float');
+    ScrollTrigger.create({ trigger: '.drone', start: 'top 50%',
+      onEnter: () => wa?.classList.add('is-on'), onLeaveBack: () => wa?.classList.remove('is-on') });
+  </script>
 
   <script>
     import Lenis from 'lenis';

@@ -18,3 +18,8 @@ npm-debug.log*
 # HyperFrames: renders y caché locales (se regeneran con el render)
 assets-src/hero-video/renders/
 assets-src/hero-video/.hyperframes/
+
+# Vercel (vercel link)
+.vercel
+.env*
+!.env.example

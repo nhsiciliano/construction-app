@@ -1,0 +1,44 @@
+---
+// Ficha del proyecto: las cifras clave en una franja, después del plano de drone.
+import { proyecto } from '../data/vertice';
+import { n, mes } from '../lib/format';
+
+const cifras = [
+  { v: n(proyecto.pisos), l: 'Pisos' },
+  { v: `${n(proyecto.alturaM)} m`, l: 'De altura' },
+  { v: n(proyecto.unidades), l: 'Residencias' },
+  { v: n(proyecto.cocheras), l: 'Cocheras' },
+  { v: n(proyecto.subsuelos), l: 'Subsuelos' },
+  { v: n(proyecto.terrenoM2), l: 'm² de terreno' },
+];
+---
+<section id="proyecto" class="section ficha" aria-label="Ficha del proyecto">
+  <div class="ficha-head reveal">
+    <p class="mono amber">{proyecto.estado} · Posesión estimada {mes(proyecto.posesionEstimada)}</p>
+    <p class="ficha-legal">{proyecto.estructuraLegal}.</p>
+  </div>
+  <dl class="ficha-grid">
+    {cifras.map((c) => (
+      <div class="ficha-item reveal">
+        <dt class="mono">{c.l}</dt>
+        <dd class="serif">{c.v}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .ficha { padding-top: clamp(64px, 10vh, 110px); padding-bottom: clamp(64px, 10vh, 110px); }
+  .ficha-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+  .ficha-legal { color: var(--muted); max-width: 52ch; }
+  .ficha-grid { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--line); }
+  .ficha-item { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; padding: 28px 20px 0 0; }
+  .ficha-item + .ficha-item { padding-left: 20px; border-left: 1px solid var(--line); }
+  .ficha-item dt { color: var(--muted); }
+  .ficha-item dd { font-size: clamp(36px, 4.4vw, 64px); line-height: 1; }
+  @media (max-width: 960px) {
+    .ficha-grid { grid-template-columns: repeat(3, 1fr); }
+    .ficha-item { padding: 24px 12px 24px 0 !important; border-left: 0 !important; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 520px) { .ficha-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
